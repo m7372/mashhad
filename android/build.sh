@@ -6,7 +6,7 @@ BT="$SDK/build-tools/34.0.0"
 AJ="$SDK/platforms/android-34/android.jar"
 OUT="build"
 
-rm -rf "$OUT"; mkdir -p "$OUT/gen" "$OUT/obj" "$OUT/dex"
+[ -f "$OUT/mashhad.jks" ] && cp "$OUT/mashhad.jks" /tmp/_keep.jks; rm -rf "$OUT"; mkdir -p "$OUT/gen" "$OUT/obj" "$OUT/dex"; [ -f /tmp/_keep.jks ] && mv /tmp/_keep.jks "$OUT/mashhad.jks"
 
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$AJ" --manifest AndroidManifest.xml \
