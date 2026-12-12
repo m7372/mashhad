@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<script>try{if(localStorage.getItem("mashhad.theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
 <style>
 :root{
   --cream:#faf6ef;
@@ -56,6 +57,37 @@ h1,h2,h3,h4{margin:0;line-height:1.35;font-weight:700;letter-spacing:0}
 p{margin:0}
 ::selection{background:var(--green-soft)}
 :focus-visible{outline:2px solid var(--green-2);outline-offset:2px}
+
+/* ============ الوضع الداكن (أسود) ============ */
+html.dark{
+  color-scheme:dark;
+  --cream:#000000; --cream-2:#161616; --card:#0d0d0d;
+  --ink:#f2f2f2; --ink-2:#c9c9c9; --ink-3:#8e8e8e;
+  --line:#262626; --line-2:#1c1c1c;
+  --green-soft:#0f2a20; --gold-soft:#2a2210; --red-soft:#2c1310;
+  --shadow:0 1px 2px rgba(0,0,0,.6), 0 12px 30px -18px rgba(0,0,0,.9);
+  --shadow-lg:0 30px 60px -30px rgba(0,0,0,.95);
+}
+html.dark body{background:#000}
+html.dark .sidebar{background:#050505;border-color:#1c1c1c}
+html.dark .topbar{background:rgba(0,0,0,.85)}
+html.dark .icon-btn,html.dark .field input,html.dark .field select,html.dark .field textarea,
+html.dark input,html.dark select,html.dark textarea,
+html.dark .segmented button.on,html.dark .stat,html.dark .proj,html.dark .chip,html.dark .panel,
+html.dark .scene-num,html.dark .timeline-wrap,html.dark .voice-row,html.dark .tpl,html.dark .modal,
+html.dark .toon-card,html.dark .card{background:#0d0d0d;color:var(--ink)}
+html.dark .panel-head,html.dark table.tbl th{background:#111}
+html.dark .empty,html.dark .dropzone,html.dark .upload-line,html.dark [style*="#fffdf"]{background:#0a0a0a !important}
+html.dark .btn.ghost{color:var(--ink)}
+html.dark .hero .btn.ghost{color:#fff}
+html.dark .badge.gray{background:#161616;color:#c9c9c9}
+html.dark option{background:#111;color:#f2f2f2}
+.theme-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.theme-btn:hover{background:var(--cream-2)}
+.theme-btn svg{width:19px;height:19px}
+.theme-btn .sun{display:none}
+html.dark .theme-btn .sun{display:block}
+html.dark .theme-btn .moon{display:none}
 
 /* ============ layout ============ */
 .app{display:flex;min-height:100vh}
@@ -449,6 +481,10 @@ table.tbl tr.on td{background:var(--gold-soft)}
         <div class="sub" id="viewSub">حوّل نصك العربي إلى فيديو كامل في دقائق</div>
       </div>
       <div class="topbar-actions">
+        <button type="button" class="theme-btn" id="btnTheme" title="الوضع الداكن" aria-label="تبديل الوضع الداكن" aria-pressed="false">
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
         <span class="badge gray" id="modeBadge" title="الوضع الحالي للمحرّك">وضع المحاكاة</span>
         <button class="btn sm ghost" id="btnQuickVoice">معاينة صوتية</button>
         <button class="btn sm" data-go="create">+ مشروع جديد</button>
@@ -590,6 +626,15 @@ table.tbl tr.on td{background:var(--gold-soft)}
           <button class="btn sm ghost" id="btnSaveProject">حفظ</button>
           <button class="btn sm ghost" id="btnExportJson">تصدير JSON</button>
           <button class="btn sm ghost" id="btnGenVoiceAll">توليد الصوت</button>
+          <label class="row" style="gap:6px;font-size:13px;color:var(--ink-2)" title="دقة الفيديو المصدَّر">الجودة
+            <select class="input" id="selQuality" style="width:auto;padding:6px 10px">
+              <option value="240">240p</option>
+              <option value="360">360p</option>
+              <option value="480">480p</option>
+              <option value="720">720p HD</option>
+              <option value="1080">1080p Full HD</option>
+            </select>
+          </label>
           <button class="btn sm" id="btnExportVideo">تصدير فيديو</button>
         </div>
       </div>
@@ -1035,7 +1080,7 @@ table.tbl tr.on td{background:var(--gold-soft)}
    أضاف المستخدم عنوان API للترجمة في الإعدادات.
    ========================================================= */
 
-var BUILD = "1.3.0 · 2026-12-13";
+var BUILD = "1.3.1 · 2026-12-13";
 
 /* ---------------- تخزين ---------------- */
 var KEY = { projects:"mashhad.projects", voices:"mashhad.voices", settings:"mashhad.settings" };
@@ -1399,10 +1444,28 @@ var stage = $("#stage");
 var ctx = stage.getContext("2d");
 var imgCache = new Map();
 
+var QUALITY_KEY = "mashhad.quality";
+var QUALITY_BITRATE = { 240:600000, 360:1000000, 480:2000000, 720:4000000, 1080:8000000 };
+function getQuality(){
+  var q = +(localStorage.getItem(QUALITY_KEY) || 720);
+  return QUALITY_BITRATE[q] ? q : 720;
+}
 function canvasSize(){
   var a = state.project ? state.project.aspect : "16:9";
-  return a === "9:16" ? [540,960] : a === "1:1" ? [720,720] : [960,540];
+  var q = getQuality(), l = Math.round(q * 16 / 9 / 2) * 2;
+  return a === "9:16" ? [q, l] : a === "1:1" ? [q, q] : [l, q];
 }
+(function(){
+  var sel = document.getElementById("selQuality");
+  if(!sel) return;
+  sel.value = String(getQuality());
+  sel.addEventListener("change", function(){
+    localStorage.setItem(QUALITY_KEY, sel.value);
+    applyCanvasSize(); drawFrame(state.play.t);
+    var s = canvasSize();
+    toast("جودة الفيديو: " + sel.value + "p (" + s[0] + "×" + s[1] + ")");
+  });
+})();
 function applyCanvasSize(){
   var s = canvasSize();
   if(stage.width !== s[0] || stage.height !== s[1]){ stage.width = s[0]; stage.height = s[1]; }
@@ -1848,7 +1911,7 @@ $("#btnExportVideo").addEventListener("click", async function(){
 
   var rec;
   try {
-    rec = new MediaRecorder(stream, mime ? { mimeType:mime, videoBitsPerSecond:4000000, audioBitsPerSecond:128000 } : undefined);
+    rec = new MediaRecorder(stream, mime ? { mimeType:mime, videoBitsPerSecond:QUALITY_BITRATE[getQuality()], audioBitsPerSecond:128000 } : undefined);
   } catch(err){ toast("تعذّر بدء التسجيل: " + err.message, true); return; }
 
   var chunks = [];
@@ -3468,7 +3531,24 @@ if(document.readyState === "loading") document.addEventListener("DOMContentLoade
 <script>
 /* ======================= التحديثات داخل التطبيق ======================= */
 (function(){
-var APP_VERSION = "1.3.0";
+var APP_VERSION = "1.3.1";
+(function(){
+  var b = document.getElementById("btnTheme"), root = document.documentElement;
+  var meta = document.querySelector('meta[name="theme-color"]');
+  function sync(){
+    var d = root.classList.contains("dark");
+    b.setAttribute("aria-pressed", d ? "true" : "false");
+    b.title = d ? "الوضع الفاتح" : "الوضع الداكن";
+    if(meta) meta.setAttribute("content", d ? "#000000" : meta.getAttribute("data-light") || meta.getAttribute("content"));
+  }
+  if(meta && !meta.getAttribute("data-light")) meta.setAttribute("data-light", meta.getAttribute("content"));
+  b.addEventListener("click", function(){
+    var d = root.classList.toggle("dark");
+    try{ localStorage.setItem("mashhad.theme", d ? "dark" : "light"); }catch(e){}
+    sync();
+  });
+  sync();
+})();
 var REPO = "m7372/mashhad";
 var SEEN_KEY = "mashhad.seenVersion";
 function cmp(a, b){
@@ -3490,7 +3570,7 @@ function whatsNew(){
   var seen = localStorage.getItem(SEEN_KEY);
   if(seen === APP_VERSION) return;
   localStorage.setItem(SEEN_KEY, APP_VERSION);
-  var b = banner('<div><strong>جديد في الإصدار ' + APP_VERSION + ' 🎉</strong><br>قسم <b>الصور الكرتونية</b>: شخصيات متحركة بأصوات تناسبها (طفل، بنت، رجل، شايب…)، صور بالذكاء الاصطناعي، وتوليد مقطع كرتوني من الحوار.</div>' +
+  var b = banner('<div><strong>جديد في الإصدار ' + APP_VERSION + ' 🎉</strong><br>🌙 صار فيه <b>الوضع الداكن</b>: اضغط أيقونة القمر فوق. 🎞️ وتقدر تختار <b>جودة الفيديو</b> من 240p إلى 1080p. · قسم <b>الصور الكرتونية</b>: شخصيات متحركة بأصوات تناسبها (طفل، بنت، رجل، شايب…)، صور بالذكاء الاصطناعي، وتوليد مقطع كرتوني من الحوار.</div>' +
     '<button type="button" data-go="cartoon" style="background:#ffd98a;color:#3b2a00;border:0;border-radius:9px;padding:7px 14px;font-weight:700;cursor:pointer">جرّبه الآن</button>');
   b.querySelector("[data-go]").addEventListener("click", function(){ b.remove(); });
 }
