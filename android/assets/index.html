@@ -363,6 +363,20 @@ table.tbl tr.on td{background:var(--gold-soft)}
   .panel-body{max-height:260px}
   .modal{padding:18px}
 }
+/* ---------- الصور الكرتونية ---------- */
+.toon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.toon-card{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;display:flex;flex-direction:column}
+.toon-card canvas,.toon-card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:linear-gradient(180deg,#e9f4ff,#fdf6ea)}
+.toon-card.bg canvas,.toon-card.bg img{aspect-ratio:16/9}
+.toon-card .tc-body{padding:8px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.toon-card .tc-name{font-weight:700;font-size:14px}
+.toon-card .tc-sub{font-size:12px;color:var(--ink-2)}
+.toon-card .tc-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.toon-card .tc-actions .btn{flex:1;padding:6px 8px;font-size:12px}
+.toon-stack{display:grid;gap:18px}
+.toon-ai-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toon-ai-row select{width:auto;min-width:150px}
+.toon-pending{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;background:var(--cream-2);color:var(--ink-2);font-size:13px}
 </style>
 </head>
 <body>
@@ -409,6 +423,10 @@ table.tbl tr.on td{background:var(--gold-soft)}
         الترجمة النصية
       </button>
       <div class="nav-label">المكتبة</div>
+      <button class="nav-item" data-go="cartoon">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="7"/><circle cx="7" cy="5.5" r="2.5"/><circle cx="17" cy="5.5" r="2.5"/><circle cx="9.5" cy="12" r=".9" fill="currentColor"/><circle cx="14.5" cy="12" r=".9" fill="currentColor"/><path d="M9.5 15.5c1.5 1.3 3.5 1.3 5 0"/></svg>
+        الصور الكرتونية
+      </button>
       <button class="nav-item" data-go="templates">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/></svg>
         القوالب
@@ -625,6 +643,22 @@ table.tbl tr.on td{background:var(--gold-soft)}
               <input type="file" id="sceneImg" accept="image/*" class="input" style="padding:8px;font-size:12.5px">
             </div>
             <div class="field">
+              <label for="sceneChar">الشخصية المتكلّمة</label>
+              <select class="input" id="sceneChar"></select>
+            </div>
+            <div class="field">
+              <label for="sceneChar2">شخصية ثانية (تستمع)</label>
+              <select class="input" id="sceneChar2"></select>
+            </div>
+            <div class="field">
+              <label>صورة المشهد</label>
+              <div class="row" style="gap:6px;flex-wrap:wrap">
+                <button class="btn sm ghost" id="btnSceneAiImg">صورة بالذكاء الاصطناعي</button>
+                <button class="btn sm ghost" data-go="cartoon">الصور الكرتونية</button>
+                <button class="btn sm ghost" id="btnSceneImgDel" style="color:var(--red)">إزالة</button>
+              </div>
+            </div>
+            <div class="field">
               <label for="sceneTrans">الانتقال</label>
               <select class="input" id="sceneTrans">
                 <option value="fade">تلاشي</option>
@@ -755,7 +789,7 @@ table.tbl tr.on td{background:var(--gold-soft)}
             <div class="field"><label for="cloneName">اسم الصوت</label><input class="input" id="cloneName" placeholder="مثال: صوتي — حمزة"></div>
             <div class="field"><label for="cloneLang">اللهجة</label>
               <select class="input" id="cloneLang">
-                <option>فصحى</option><option>خليجية</option><option>مصرية</option><option>شامية</option><option>مغاربية</option><option>عراقية</option>
+                <option>فصحى</option><option>خليجية</option><option>مصرية</option><option>شامية</option><option>مغاربية</option><option>عراقية</option><option>يمنية</option>
               </select>
             </div>
           </div>
@@ -855,6 +889,84 @@ table.tbl tr.on td{background:var(--gold-soft)}
     </section>
 
     <!-- ===================== TEMPLATES ===================== -->
+    <!-- ===================== CARTOON ===================== -->
+    <section class="view" id="view-cartoon">
+      <div class="toon-stack">
+        <div class="two-col">
+          <div class="card pad">
+            <div class="spread" style="margin-bottom:10px">
+              <h2 class="sect">مقطع كرتوني سريع</h2>
+              <button class="chip" id="toonSample">مثال جاهز</button>
+            </div>
+            <textarea class="input" id="toonScript" style="min-height:200px" placeholder="اكتب الحوار، كل سطر لشخصية:&#10;أرنوب: مرحبًا يا دبدوب!&#10;دبدوب: أهلًا أرنوب، وين رايح؟&#10;&#10;السطر بدون اسم يصير راوي."></textarea>
+            <div class="hint" style="margin-top:8px">اكتب اسم الشخصية ثم نقطتين ( : ) ثم كلامها. الأسماء المتاحة: <span id="toonNames"></span></div>
+          </div>
+          <div class="card pad">
+            <h2 class="sect" style="margin-bottom:12px">الإعدادات</h2>
+            <div class="field">
+              <label>نسبة العرض</label>
+              <div class="segmented" id="toonAspect">
+                <button data-ta="16:9" class="on">16:9</button>
+                <button data-ta="9:16">9:16</button>
+                <button data-ta="1:1">1:1</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="toonBgMode">الخلفيات</label>
+              <select class="input" id="toonBgMode">
+                <option value="auto">خلفيات كرتونية متنوّعة</option>
+                <option value="ai">صور يولّدها الذكاء الاصطناعي لكل مشهد</option>
+              </select>
+            </div>
+            <div class="field" id="toonVoiceField">
+              <label><input type="checkbox" id="toonGenVoice" checked> توليد صوت كل شخصية</label>
+              <div class="hint" id="toonVoiceHint"></div>
+            </div>
+            <button class="btn" id="btnToonClip" style="width:100%">ولّد المقطع الكرتوني</button>
+          </div>
+        </div>
+
+        <div class="card pad">
+          <div class="spread" style="margin-bottom:12px">
+            <h2 class="sect">الشخصيات الكرتونية</h2>
+            <span class="hint">تتحرّك وترمش ويتحرّك فمها مع الكلام، ولكل شخصية صوتها</span>
+          </div>
+          <div class="toon-grid" id="toonChars"></div>
+        </div>
+
+        <div class="card pad">
+          <h2 class="sect" style="margin-bottom:6px">صور بالذكاء الاصطناعي</h2>
+          <p class="muted small" style="margin-bottom:12px">اكتب وصف الصورة بالعربي أو الإنجليزي، وتنضاف الصورة لمكتبتك وتقدر تحطها خلفية لأي مشهد.</p>
+          <textarea class="input" id="aiPrompt" style="min-height:80px" placeholder="مثال: جمل صغير يمشي في الصحراء وقت الغروب"></textarea>
+          <div class="toon-ai-row" style="margin-top:10px">
+            <select class="input" id="aiStyle">
+              <option value="3d">كرتون ثلاثي الأبعاد</option>
+              <option value="kids">رسوم أطفال</option>
+              <option value="anime">أنمي</option>
+              <option value="water">ألوان مائية</option>
+              <option value="none">بدون نمط</option>
+            </select>
+            <select class="input" id="aiProvider">
+              <option value="free">مزوّد مجاني (بدون مفتاح)</option>
+              <option value="api">مزوّدي (من الإعدادات)</option>
+            </select>
+            <button class="btn" id="btnAiGen">ولّد الصورة</button>
+            <button class="btn ghost" id="btnAiScenes">ولّد صورة لكل مشهد</button>
+          </div>
+          <div class="hint" id="aiHint" style="margin-top:6px">المزوّد المجاني يضيف علامة صغيرة على الصورة. «مزوّدي» يستخدم عنوان الـ API والمفتاح من الإعدادات عبر <code>/images/generations</code>.</div>
+          <div class="toon-grid" id="aiGallery" style="margin-top:14px"></div>
+        </div>
+
+        <div class="card pad">
+          <div class="spread" style="margin-bottom:12px">
+            <h2 class="sect">خلفيات كرتونية</h2>
+            <span class="hint">تنضاف للمشهد المختار في المحرّر</span>
+          </div>
+          <div class="toon-grid" id="toonBgs" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))"></div>
+        </div>
+      </div>
+    </section>
+
     <section class="view" id="view-templates">
       <p class="muted" style="margin-bottom:14px">كل قالب يضبط الخلفية والخطّ والنسبة والمدة الافتراضية. اختر قالبًا ثم ابدأ الكتابة.</p>
       <div class="tpl-grid" id="tplGrid"></div>
@@ -923,7 +1035,7 @@ table.tbl tr.on td{background:var(--gold-soft)}
    أضاف المستخدم عنوان API للترجمة في الإعدادات.
    ========================================================= */
 
-var BUILD = "1.2.0 · 2026-12-13";
+var BUILD = "1.3.0 · 2026-12-13";
 
 /* ---------------- تخزين ---------------- */
 var KEY = { projects:"mashhad.projects", voices:"mashhad.voices", settings:"mashhad.settings" };
@@ -957,14 +1069,16 @@ var TEMPLATES = [
 ];
 
 var VOICES = [
-  { id:"sara",  name:"سارة",  gender:"أنثى", accent:"فصحى",    lang:"ar-SA", color:"#0f6b4f", pitch:1.18, rate:0.95 },
-  { id:"layla", name:"ليلى",  gender:"أنثى", accent:"مصرية",   lang:"ar-EG", color:"#8a4b6b", pitch:1.06, rate:1.06 },
-  { id:"nour",  name:"نور",   gender:"أنثى", accent:"شامية",   lang:"ar-SY", color:"#2c6ea8", pitch:1.12, rate:1.00 },
-  { id:"maryam",name:"مريم",  gender:"أنثى", accent:"مغاربية", lang:"ar-MA", color:"#a2804f", pitch:0.98, rate:0.90 },
-  { id:"khaled",name:"خالد",  gender:"ذكر",  accent:"خليجية",  lang:"ar-AE", color:"#1d7d80", pitch:0.72, rate:0.90 },
-  { id:"yousef",name:"يوسف",  gender:"ذكر",  accent:"مصرية",   lang:"ar-EG", color:"#5d7f3a", pitch:0.84, rate:1.02 },
-  { id:"adam",  name:"آدم",   gender:"ذكر",  accent:"فصحى",    lang:"ar-SA", color:"#a3415a", pitch:0.66, rate:0.94 },
-  { id:"rana",  name:"رنا",   gender:"أنثى", accent:"عراقية",  lang:"ar-IQ", color:"#33414d", pitch:1.02, rate:1.10 }
+  { id:"sara",  name:"سارة",  gender:"أنثى", accent:"فصحى",    lang:"ar-SA", color:"#0f6b4f", pitch:1.25, rate:0.95 },
+  { id:"layla", name:"ليلى",  gender:"أنثى", accent:"مصرية",   lang:"ar-EG", color:"#8a4b6b", pitch:1.12, rate:1.08 },
+  { id:"nour",  name:"نور",   gender:"أنثى", accent:"شامية",   lang:"ar-SY", color:"#2c6ea8", pitch:1.38, rate:1.00 },
+  { id:"maryam",name:"مريم",  gender:"أنثى", accent:"مغاربية", lang:"ar-MA", color:"#a2804f", pitch:1.02, rate:0.88 },
+  { id:"khaled",name:"خالد",  gender:"ذكر",  accent:"خليجية",  lang:"ar-AE", color:"#1d7d80", pitch:0.70, rate:0.92 },
+  { id:"yousef",name:"يوسف",  gender:"ذكر",  accent:"مصرية",   lang:"ar-EG", color:"#5d7f3a", pitch:0.88, rate:1.06 },
+  { id:"adam",  name:"آدم",   gender:"ذكر",  accent:"فصحى",    lang:"ar-SA", color:"#a3415a", pitch:0.58, rate:0.90 },
+  { id:"rana",  name:"رنا",   gender:"أنثى", accent:"عراقية",  lang:"ar-IQ", color:"#33414d", pitch:1.20, rate:1.12 },
+  { id:"saleh", name:"صالح",  gender:"ذكر",  accent:"يمنية",   lang:"ar-YE", color:"#7a3e1d", pitch:0.78, rate:0.96 },
+  { id:"arwa",  name:"أروى",  gender:"أنثى", accent:"يمنية",   lang:"ar-YE", color:"#9c2f4f", pitch:1.30, rate:1.02 }
 ];
 
 var SAMPLES = {
@@ -1087,6 +1201,7 @@ var VIEWS = {
   clone:{ t:"استنساخ الصوت", s:"ارفع عيّنة صوتية وأضِف صوتًا إلى مكتبتك" },
   translate:{ t:"الترجمة والدبلجة", s:"ترجم النص وحوّله إلى مشاهد دبلجة" },
   subs:{ t:"الترجمة النصية", s:"ولّد ملفات SRT وVTT بتوقيتات دقيقة" },
+  cartoon:{ t:"الصور الكرتونية", s:"شخصيات متحركة بأصوات، خلفيات كرتونية، وصور بالذكاء الاصطناعي" },
   templates:{ t:"القوالب", s:"تسعة قوالب جاهزة للفيديو العربي" },
   settings:{ t:"الإعدادات", s:"مزوّد الترجمة والبيانات والنسخة" }
 };
@@ -1293,6 +1408,16 @@ function applyCanvasSize(){
   if(stage.width !== s[0] || stage.height !== s[1]){ stage.width = s[0]; stage.height = s[1]; }
 }
 function getImg(src){
+  if(String(src).indexOf("toon:") === 0){
+    var tk = src + "@" + stage.width + "x" + stage.height;
+    if(!imgCache.has(tk)){
+      var ti = new Image();
+      ti.onload = function(){ if(!state.play.playing) drawFrame(state.play.t); };
+      ti.src = window.toonBgDataURL ? window.toonBgDataURL(src.slice(5), stage.width, stage.height) : "";
+      imgCache.set(tk, ti);
+    }
+    return imgCache.get(tk);
+  }
   if(!imgCache.has(src)){
     var im = new Image();
     im.onload = function(){ if(!state.play.playing) drawFrame(state.play.t); };
@@ -1330,9 +1455,11 @@ function drawBg(c, W, H, sc, local, dur, alpha){
     c.globalAlpha = (alpha == null ? 1 : alpha) * 0.92;
     c.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh);
     c.globalAlpha = alpha == null ? 1 : alpha;
-    var vg = c.createLinearGradient(0, H * 0.35, 0, H);
-    vg.addColorStop(0, "rgba(6,14,11,0)"); vg.addColorStop(1, "rgba(6,14,11,.82)");
-    c.fillStyle = vg; c.fillRect(0, 0, W, H);
+    if(String(sc.img).indexOf("toon:") !== 0 && !sc.char && !sc.char2){
+      var vg = c.createLinearGradient(0, H * 0.35, 0, H);
+      vg.addColorStop(0, "rgba(6,14,11,0)"); vg.addColorStop(1, "rgba(6,14,11,.82)");
+      c.fillStyle = vg; c.fillRect(0, 0, W, H);
+    }
   } else if(state.opts.ken){
     var p2 = dur ? clamp(local / dur, 0, 1) : 0;
     var r = c.createRadialGradient(W * (0.3 + 0.4 * p2), H * 0.25, 10, W * 0.5, H * 0.5, Math.max(W, H) * 0.85);
@@ -1368,8 +1495,11 @@ function drawFrame(t){
     drawBg(ctx, W, H, prev, prev.duration, prev.duration, a);
   }
 
+  // الشخصيات الكرتونية
+  var hasToon = window.drawSceneToons ? window.drawSceneToons(ctx, W, H, sc, at.local, t) : false;
+
   // النص
-  var fs = Math.round(Math.min(W, H) * 0.062 * (tpl.size || 1));
+  var fs = Math.round(Math.min(W, H) * 0.062 * (tpl.size || 1) * (hasToon ? 0.78 : 1));
   var maxW = W * 0.82;
   var wds = words(sc.text);
   ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.direction = "rtl";
@@ -1377,19 +1507,28 @@ function drawFrame(t){
   var lines = wrapWords(ctx, wds, maxW);
   var lh = fs * 1.42;
   var blockH = lines.length * lh;
-  var startY = H / 2 - blockH / 2 + lh / 2;
+  var startY = hasToon ? (H * 0.05 + fs * 0.6 + lh / 2) : (H / 2 - blockH / 2 + lh / 2);
+  if(hasToon && lines.length){
+    var bw = 0;
+    for(var bl=0; bl<lines.length; bl++){ bw = Math.max(bw, ctx.measureText(lines[bl].map(function(i){ return wds[i]; }).join(" ")).width); }
+    ctx.save();
+    ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.strokeStyle = "rgba(40,25,15,.35)"; ctx.lineWidth = 2;
+    var bx = W / 2 - bw / 2 - fs * 0.7, by = startY - lh / 2 - fs * 0.35, bww = bw + fs * 1.4, bhh = blockH + fs * 0.7;
+    ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(bx, by, bww, bhh, fs * 0.6); else ctx.rect(bx, by, bww, bhh); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
 
   var totalWords = wds.length || 1;
   var curWord = clamp(Math.floor((at.local / dur) * totalWords), 0, totalWords - 1);
   var pal = palObj(sc.bg || p.palette);
 
   ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = fs * 0.35; ctx.shadowOffsetY = 2;
+  if(!hasToon){ ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = fs * 0.35; ctx.shadowOffsetY = 2; }
   for(var li=0; li<lines.length; li++){
     var idxs = lines[li];
     var txt = idxs.map(function(i){ return wds[i]; }).join(" ");
     var active = state.opts.subs && idxs.indexOf(curWord) !== -1;
-    ctx.fillStyle = active ? "#ffd98a" : (pal.ink || "#ffffff");
+    ctx.fillStyle = hasToon ? (active ? "#c2410c" : "#2a1d16") : (active ? "#ffd98a" : (pal.ink || "#ffffff"));
     ctx.fillText(txt, W / 2, startY + li * lh);
   }
   ctx.restore();
@@ -1435,7 +1574,7 @@ function renderSceneList(){
     return '<div class="scene-item ' + (i === state.selected ? "on" : "") + '" data-si="' + i + '">' +
       '<div class="scene-num">' + (i + 1) + '</div>' +
       '<div style="min-width:0"><div class="scene-txt">' + esc(s.text || "—") + '</div>' +
-      '<div class="scene-meta">' + (s.duration || 0).toFixed(1) + ' ثانية' + (s.audioB64 ? ' · ♪ صوت' : '') + '</div></div></div>';
+      '<div class="scene-meta">' + (s.duration || 0).toFixed(1) + ' ثانية' + (s.audioB64 ? ' · ♪ صوت' : '') + (s.char && window.TOONS ? ' · ' + esc((window.TOONS.filter(function(x){ return x.id === s.char; })[0] || {}).name || '') : '') + '</div></div></div>';
   }).join("");
   $$("[data-si]", $("#sceneList")).forEach(function(el){
     el.addEventListener("click", function(){
@@ -1533,6 +1672,7 @@ function bindProps(){
   }
   if(sc) bg.value = sc.bg || p.palette;
   $("#sceneTrans").value = sc ? (sc.transition || "fade") : "fade";
+  if($("#sceneChar")){ $("#sceneChar").value = (sc && sc.char) || ""; $("#sceneChar2").value = (sc && sc.char2) || ""; }
   var info = $("#sceneAudioInfo");
   if(info){
     if(sc && sc.audioB64){
@@ -1659,7 +1799,7 @@ document.addEventListener("keydown", function(e){
 $("#btnSpeakScene").addEventListener("click", function(){
   var sc = state.project.scenes[state.selected];
   if(!sc) return;
-  VE.speak(sc.text, personaById($("#selVoice").value));
+  VE.speak(sc.text, voiceForScene(sc));
 });
 
 /* ---------------- حفظ / تصدير المشروع ---------------- */
@@ -1766,7 +1906,13 @@ var VE = {
     if(!this.android || !this.native.length) return "";
     var want = (v && v.lang ? String(v.lang).slice(0,2) : "ar").toLowerCase();
     var match = this.native.filter(function(n){ return String(n.locale || "").toLowerCase().indexOf(want) === 0; });
-    var list = match.length ? match : this.native;
+    var list = (match.length ? match : this.native).slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); });
+    if(list.length > 1 && v && v.gender){
+      var fem = v.gender === "أنثى";
+      var kw = list.filter(function(n){ var nm = String(n.name).toLowerCase(); return fem ? /female|#f|-f\d|_f\d|woman/.test(nm) : (/(^|[^e])male|#m|-m\d|_m\d|man/.test(nm) && !/female|woman/.test(nm)); });
+      if(kw.length) list = kw;
+      else list = list.filter(function(n, i){ return fem ? i % 2 === 0 : i % 2 === 1; });
+    }
     var key = (v && v.id) ? String(v.id) : "x", idx = 0;
     for(var i=0;i<key.length;i++) idx = (idx + key.charCodeAt(i)) % 997;
     return list[idx % list.length].name;
@@ -1930,7 +2076,7 @@ async function generateSceneAudio(i){
     return;
   }
   try {
-    var b64 = await VE.synth(sc.text, personaById($("#selVoice").value));
+    var b64 = await VE.synth(sc.text, voiceForScene(sc));
     await setSceneAudio(sc, b64);
     toast("تم توليد صوت المشهد " + (i + 1));
   } catch(err){
@@ -1951,7 +2097,7 @@ async function generateVoiceAll(){
     var sc = p.scenes[i];
     modalSet(i / p.scenes.length * 100, "المشهد " + (i + 1) + " من " + p.scenes.length);
     try {
-      var b64 = await VE.synth(sc.text, v);
+      var b64 = await VE.synth(sc.text, voiceForScene(sc, v));
       sc.audioB64 = b64;
       delete audioCache[sc.id];
       var buf = await bufferFor(sc);
@@ -2650,9 +2796,675 @@ setView("dashboard");
 window.addEventListener("resize", function(){ if(state.view === "editor") renderTimeline(); });
 document.addEventListener("visibilitychange", function(){ if(document.hidden && state.play.playing) pause(); });
 
+/* ======================= الصور الكرتونية والشخصيات ======================= */
+(function(){
+var KEY_AI = "mashhad.aiImages";
+
+var TOONS = [
+  { id:"sami",   name:"سامي",  kind:"boy",    desc:"ولد صغير",   vtype:"صوت طفل",  skin:"#e9b98f", body:"#2f7fd0", accent:"#2b2b2b", voice:"yousef", pitch:1.55, rate:1.10 },
+  { id:"salma",  name:"سلمى",  kind:"girl",   desc:"بنت صغيرة",  vtype:"صوت بنت",  skin:"#f3c9a4", body:"#e2557c", accent:"#f48fb1", voice:"layla",  pitch:1.45, rate:1.06 },
+  { id:"abufahad",name:"أبو فهد",kind:"grandpa",desc:"رجل الأسرة", vtype:"صوت رجل",  skin:"#d9a27a", body:"#f5f3ee", accent:"#c8202f", voice:"khaled", pitch:0.82, rate:0.98, beard:false, mustache:true, plain:true },
+  { id:"umfahad", name:"أم فهد", kind:"girl",  desc:"الأم الحنونة", vtype:"صوت امرأة", skin:"#efc19c", body:"#5b3f8c", accent:"#7e57c2", voice:"sara", pitch:1.08, rate:0.98 },
+  { id:"jaddo",  name:"جدّو",  kind:"grandpa",desc:"الجد الحكيم", vtype:"صوت شايب", skin:"#e8b68e", body:"#f5f3ee", accent:"#c8202f", voice:"adam",   pitch:0.55, rate:0.80, beard:true },
+  { id:"jadda",  name:"جدّة",  kind:"girl",   desc:"الجدة الطيبة", vtype:"صوت عجوز", skin:"#eab894", body:"#3b3b46", accent:"#55555f", voice:"maryam", pitch:0.85, rate:0.80, glasses:true, wrinkles:true },
+  { id:"arnoub", name:"أرنوب", kind:"rabbit", desc:"أرنب مرح",   vtype:"صوت طفل رفيع", skin:"#fbfbfb", body:"#f2f2f2", accent:"#ff9fb6", voice:"sara",   pitch:1.65, rate:1.10 },
+  { id:"qatqout",name:"قطقوط", kind:"cat",    desc:"قط شقي",    vtype:"صوت طفل",  skin:"#f6a24a", body:"#f19137", accent:"#ffd0a6", voice:"nour",   pitch:1.50, rate:1.08 },
+  { id:"dabdoub",name:"دبدوب", kind:"bear",   desc:"دب طيّب",   vtype:"صوت رجل غليظ", skin:"#9a6a43", body:"#8a5c38", accent:"#d9b48f", voice:"khaled", pitch:0.60, rate:0.90 },
+  { id:"robo",   name:"روبو",  kind:"robot",  desc:"روبوت ذكي", vtype:"صوت آلي",  skin:"#b8c6d1", body:"#9fb1bf", accent:"#38e1ff", voice:"adam",   pitch:0.95, rate:1.00 },
+  { id:"jammoul",name:"جمّول", kind:"camel",  desc:"جمل صغير",  vtype:"صوت رجل",  skin:"#d8a866", body:"#cf9c58", accent:"#b9854a", voice:"khaled", pitch:0.75, rate:0.95 }
+];
+window.TOONS = TOONS;
+function toonById(id){ for(var i=0;i<TOONS.length;i++) if(TOONS[i].id === id) return TOONS[i]; return null; }
+function toonByName(n){
+  n = String(n || "").trim().replace(/^ال/, "").replace(/[ًٌٍَُِّْ]/g, "");
+  for(var i=0;i<TOONS.length;i++){
+    var t = TOONS[i].name.replace(/[ًٌٍَُِّْ]/g, "");
+    if(t === n || t.replace(/^ال/, "") === n) return TOONS[i];
+  }
+  return null;
+}
+
+/* ---------- صوت الشخصية ---------- */
+function charPersona(ch){
+  var b = personaById(ch.voice) || {};
+  var o = {}; for(var k in b) o[k] = b[k];
+  o.id = "toon_" + ch.id; o.name = ch.name; o.pitch = ch.pitch; o.rate = ch.rate;
+  return o;
+}
+window.voiceForScene = function(sc, fallback){
+  var ch = sc && sc.char ? toonById(sc.char) : null;
+  if(ch) return charPersona(ch);
+  return fallback || personaById($("#selVoice").value);
+};
+
+/* ---------- حركة الفم ---------- */
+var envCache = {};
+function envFor(sc){
+  var buf = (typeof audioCache !== "undefined") ? audioCache[sc.id] : null;
+  if(!buf) return null;
+  var e = envCache[sc.id];
+  if(e && e.buf === buf) return e.env;
+  var ch = buf.getChannelData(0), sr = buf.sampleRate, step = Math.floor(sr / 30), env = [], mx = 0.0001;
+  for(var i=0;i<ch.length;i+=step){
+    var s = 0, n = Math.min(step, ch.length - i);
+    for(var j=0;j<n;j+=4){ var v = ch[i+j]; s += v*v; }
+    var r = Math.sqrt(s / Math.max(1, n/4)); env.push(r); if(r > mx) mx = r;
+  }
+  for(var q=0;q<env.length;q++) env[q] = Math.min(1, env[q] / (mx * 0.7));
+  envCache[sc.id] = { buf:buf, env:env };
+  return env;
+}
+function talkLevel(sc, local){
+  var env = envFor(sc);
+  if(env){ var v = env[Math.floor(local * 30)] || 0; return v < 0.08 ? 0 : v; }
+  var ch = toonById(sc.char) || { rate:1 };
+  var est = words(sc.text).length * 0.42 / (ch.rate || 1) + 0.3;
+  if(local > est || local < 0.1) return 0;
+  return Math.abs(Math.sin(local * 11)) * (0.55 + 0.45 * Math.sin(local * 3.7 + 1));
+}
+
+/* ---------- رسم الشخصيات ---------- */
+function ell(c, x, y, rx, ry, fill, rot){ c.beginPath(); c.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot || 0, 0, Math.PI*2); c.fillStyle = fill; c.fill(); }
+function rrect(c, x, y, w, h, r, fill){ c.beginPath(); if(c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); c.fillStyle = fill; c.fill(); }
+function shade(hex, f){
+  var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  function m(v){ return Math.max(0, Math.min(255, Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f))); }
+  return "rgb(" + m(r) + "," + m(g) + "," + m(b) + ")";
+}
+
+function drawToon(c, ch, x, y, s, o){
+  o = o || {};
+  var t = o.t || 0, talk = o.talk || 0, look = o.look || 0, ph = ch.id.length * 1.7;
+  var bob = Math.sin(t * 2.2 + ph) * s * 0.012 - talk * s * 0.01;
+  var blink = ((t + ph) % 3.6) < 0.13;
+  c.save();
+  c.lineCap = "round"; c.lineJoin = "round";
+  // ظل
+  ell(c, x, y, s * 0.26, s * 0.035, "rgba(0,0,0,.22)");
+  var by = y - s * 0.24 + bob * 0.5, hx = x, hy = y - s * 0.64 + bob, r = s * 0.25;
+  var outline = "rgba(40,25,15,.55)", lw = Math.max(1.2, s * 0.008);
+  c.lineWidth = lw; c.strokeStyle = outline;
+
+  // الجسم
+  if(ch.kind === "robot"){
+    rrect(c, x - s*0.2, by - s*0.2, s*0.4, s*0.38, s*0.06, ch.body); c.stroke();
+    rrect(c, x - s*0.1, by - s*0.08, s*0.2, s*0.12, s*0.03, "#4b5d6b");
+    ell(c, x, by - s*0.02, s*0.03, s*0.03, (Math.sin(t*4)>0) ? ch.accent : "#2e7d8f");
+    rrect(c, x - s*0.15, y - s*0.07, s*0.1, s*0.07, s*0.02, "#7f909c");
+    rrect(c, x + s*0.05, y - s*0.07, s*0.1, s*0.07, s*0.02, "#7f909c");
+  } else if(ch.kind === "camel"){
+    ell(c, x, by, s*0.24, s*0.17, ch.body); c.stroke();
+    ell(c, x + s*0.02, by - s*0.17, s*0.12, s*0.09, shade(ch.body, -0.05)); c.stroke();
+    [-0.14, -0.05, 0.05, 0.14].forEach(function(k){ rrect(c, x + s*k - s*0.025, by + s*0.1, s*0.05, s*0.2, s*0.02, shade(ch.body, -0.08)); });
+  } else if(ch.kind === "grandpa"){
+    c.beginPath(); c.moveTo(x - s*0.15, by - s*0.22); c.lineTo(x + s*0.15, by - s*0.22); c.lineTo(x + s*0.22, y - s*0.02); c.lineTo(x - s*0.22, y - s*0.02); c.closePath();
+    c.fillStyle = ch.body; c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(x, by - s*0.2); c.lineTo(x, by); c.strokeStyle = "rgba(0,0,0,.15)"; c.stroke(); c.strokeStyle = outline;
+  } else if(ch.kind === "girl"){
+    c.beginPath(); c.moveTo(x - s*0.13, by - s*0.22); c.lineTo(x + s*0.13, by - s*0.22); c.lineTo(x + s*0.24, y - s*0.03); c.lineTo(x - s*0.24, y - s*0.03); c.closePath();
+    c.fillStyle = ch.body; c.fill(); c.stroke();
+  } else {
+    ell(c, x, by, s*0.19, s*0.22, ch.body); c.stroke();
+    if(ch.kind !== "boy") ell(c, x, by + s*0.03, s*0.12, s*0.14, ch.accent === "#2b2b2b" ? "#fff" : shade(ch.skin, 0.35));
+    if(ch.kind === "boy"){ rrect(c, x - s*0.16, by + s*0.08, s*0.32, s*0.1, s*0.03, "#2d3e5c"); }
+  }
+  // الأيدي (تتحرّك مع الكلام)
+  if(ch.kind !== "camel"){
+    var wave = Math.sin(t * 7) * talk * 0.5;
+    var handC = (ch.kind === "girl" || ch.kind === "boy" || ch.kind === "grandpa") ? ch.skin : ch.body;
+    c.save(); c.translate(x - s*0.19, by - s*0.08); c.rotate(0.5 + wave);
+    ell(c, 0, s*0.09, s*0.045, s*0.1, ch.kind === "robot" ? "#8193a1" : (ch.kind==="grandpa"?ch.body:(ch.kind==="girl"||ch.kind==="boy"?ch.body:handC))); c.stroke();
+    ell(c, 0, s*0.18, s*0.035, s*0.035, handC);
+    c.restore();
+    c.save(); c.translate(x + s*0.19, by - s*0.08); c.rotate(-0.5 - wave * 0.6);
+    ell(c, 0, s*0.09, s*0.045, s*0.1, ch.kind === "robot" ? "#8193a1" : (ch.kind==="grandpa"?ch.body:(ch.kind==="girl"||ch.kind==="boy"?ch.body:handC))); c.stroke();
+    ell(c, 0, s*0.18, s*0.035, s*0.035, handC);
+    c.restore();
+  }
+
+  // الأذنين وما خلف الرأس
+  if(ch.kind === "rabbit"){
+    [-1, 1].forEach(function(d){
+      var sw = Math.sin(t * 1.6 + d) * 0.06;
+      ell(c, hx + d*r*0.42, hy - r*1.25, r*0.22, r*0.62, ch.skin, d*0.15 + sw); c.stroke();
+      ell(c, hx + d*r*0.42, hy - r*1.22, r*0.11, r*0.46, ch.accent, d*0.15 + sw);
+    });
+  } else if(ch.kind === "cat"){
+    [-1, 1].forEach(function(d){
+      c.beginPath(); c.moveTo(hx + d*r*0.85, hy - r*0.35); c.lineTo(hx + d*r*0.7, hy - r*1.15); c.lineTo(hx + d*r*0.2, hy - r*0.8); c.closePath();
+      c.fillStyle = ch.skin; c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(hx + d*r*0.72, hy - r*0.5); c.lineTo(hx + d*r*0.66, hy - r*0.95); c.lineTo(hx + d*r*0.35, hy - r*0.75); c.closePath();
+      c.fillStyle = "#ffb3c1"; c.fill();
+    });
+  } else if(ch.kind === "bear"){
+    [-1, 1].forEach(function(d){ ell(c, hx + d*r*0.75, hy - r*0.72, r*0.3, r*0.3, ch.skin); c.stroke(); ell(c, hx + d*r*0.75, hy - r*0.72, r*0.16, r*0.16, ch.accent); });
+  } else if(ch.kind === "robot"){
+    c.beginPath(); c.moveTo(hx, hy - r*0.95); c.lineTo(hx, hy - r*1.4); c.strokeStyle = "#5c6d79"; c.lineWidth = lw*1.6; c.stroke(); c.lineWidth = lw; c.strokeStyle = outline;
+    ell(c, hx, hy - r*1.45, r*0.13, r*0.13, (Math.sin(t*5) > 0) ? "#ff5252" : "#ffcdd2");
+  } else if(ch.kind === "girl"){
+    ell(c, hx, hy + r*0.08, r*1.2, r*1.22, ch.accent); c.stroke();
+  } else if(ch.kind === "grandpa"){
+    c.beginPath(); c.moveTo(hx - r*1.05, hy - r*0.4); c.quadraticCurveTo(hx - r*1.25, hy + r*0.9, hx - r*0.9, hy + r*1.3); c.lineTo(hx + r*0.9, hy + r*1.3); c.quadraticCurveTo(hx + r*1.25, hy + r*0.9, hx + r*1.05, hy - r*0.4); c.closePath();
+    c.fillStyle = "#ffffff"; c.fill(); c.stroke();
+    // نقش الشماغ الأحمر
+    if(!ch.plain){ c.save(); c.clip(); c.strokeStyle = "rgba(200,32,47,.35)"; c.lineWidth = lw;
+    for(var gx=-1.3; gx<1.3; gx+=0.18){ c.beginPath(); c.moveTo(hx + r*gx, hy - r*0.5); c.lineTo(hx + r*(gx+0.6), hy + r*1.4); c.stroke(); }
+    c.restore(); } c.strokeStyle = outline; c.lineWidth = lw;
+  } else if(ch.kind === "camel"){
+    [-1, 1].forEach(function(d){ ell(c, hx + d*r*0.72, hy - r*0.62, r*0.12, r*0.22, ch.skin, d*0.6); c.stroke(); });
+  }
+
+  // الرأس
+  if(ch.kind === "robot"){
+    rrect(c, hx - r*0.95, hy - r*0.9, r*1.9, r*1.75, r*0.35, ch.skin); c.stroke();
+    rrect(c, hx - r*0.75, hy - r*0.6, r*1.5, r*1.1, r*0.25, "#22313c");
+  } else if(ch.kind === "camel"){
+    ell(c, hx, hy, r*0.85, r*0.95, ch.skin); c.stroke();
+    ell(c, hx, hy + r*0.45, r*0.62, r*0.42, shade(ch.skin, 0.25)); c.stroke();
+  } else if(ch.kind === "grandpa"){
+    ell(c, hx, hy + r*0.05, r*0.78, r*0.88, ch.skin); c.stroke();
+    // العقال
+    rrect(c, hx - r*1.0, hy - r*0.62, r*2.0, r*0.16, r*0.08, "#1b1b1b");
+    rrect(c, hx - r*1.0, hy - r*0.4, r*2.0, r*0.1, r*0.05, "#1b1b1b");
+  } else if(ch.kind === "girl"){
+    ell(c, hx, hy + r*0.08, r*0.8, r*0.86, ch.skin); c.stroke();
+  } else {
+    ell(c, hx, hy, r, r*0.95, ch.skin); c.stroke();
+    if(ch.kind === "boy"){
+      c.beginPath(); c.ellipse(hx, hy - r*0.25, r*1.02, r*0.78, 0, Math.PI, Math.PI*2); c.fillStyle = ch.accent; c.fill();
+      ell(c, hx + r*0.25, hy - r*0.62, r*0.35, r*0.18, ch.accent, -0.3);
+      [-1,1].forEach(function(d){ ell(c, hx + d*r*0.98, hy + r*0.05, r*0.15, r*0.2, ch.skin); });
+    }
+  }
+
+  // العيون
+  var ex = r*0.36, ey = hy - r*0.08, eyeW = r*0.2, eyeH = r*0.25;
+  if(ch.kind === "camel" || ch.kind === "grandpa" || ch.kind === "girl"){ ey = hy - r*0.05; ex = r*0.3; eyeW = r*0.16; eyeH = r*0.2; }
+  if(ch.kind === "robot"){
+    [-1, 1].forEach(function(d){
+      var hgt = blink ? r*0.04 : r*0.24;
+      rrect(c, hx + d*ex - r*0.16, ey - hgt/2, r*0.32, hgt, r*0.06, ch.accent);
+    });
+  } else {
+    [-1, 1].forEach(function(d){
+      if(blink){
+        c.beginPath(); c.moveTo(hx + d*ex - eyeW, ey); c.quadraticCurveTo(hx + d*ex, ey + eyeH*0.5, hx + d*ex + eyeW, ey);
+        c.strokeStyle = "#2a1a10"; c.lineWidth = lw*1.6; c.stroke(); c.lineWidth = lw; c.strokeStyle = outline;
+      } else {
+        ell(c, hx + d*ex, ey, eyeW, eyeH, "#ffffff"); c.stroke();
+        ell(c, hx + d*ex + look*eyeW*0.35, ey + eyeH*0.12, eyeW*0.55, eyeH*0.55, "#2a1a10");
+        ell(c, hx + d*ex + look*eyeW*0.35 - eyeW*0.18, ey - eyeH*0.08, eyeW*0.18, eyeW*0.18, "#ffffff");
+      }
+    });
+    if(ch.kind === "grandpa" && ch.beard){ // حواجب بيضاء
+      [-1,1].forEach(function(d){ ell(c, hx + d*ex, ey - eyeH*1.25, eyeW*1.1, eyeH*0.28, "#f2f2f2"); });
+    }
+  }
+  // الخدود
+  if(ch.kind !== "robot"){
+    [-1, 1].forEach(function(d){ ell(c, hx + d*r*0.58, hy + r*0.3, r*0.14, r*0.09, "rgba(255,110,130,.35)"); });
+  }
+  if(ch.glasses){
+    c.strokeStyle = "#3a2a1a"; c.lineWidth = lw*1.4;
+    [-1,1].forEach(function(d){ c.beginPath(); c.arc(hx + d*ex, ey, eyeW*1.45, 0, Math.PI*2); c.stroke(); });
+    c.beginPath(); c.moveTo(hx - ex + eyeW*1.45, ey); c.lineTo(hx + ex - eyeW*1.45, ey); c.stroke();
+    c.strokeStyle = outline; c.lineWidth = lw;
+  }
+  if(ch.wrinkles){
+    c.strokeStyle = "rgba(90,50,30,.35)";
+    [-1,1].forEach(function(d){ c.beginPath(); c.moveTo(hx + d*r*0.5, hy + r*0.38); c.quadraticCurveTo(hx + d*r*0.42, hy + r*0.55, hx + d*r*0.28, hy + r*0.62); c.stroke(); });
+    c.strokeStyle = outline;
+  }
+  // الأنف
+  var my = hy + r*0.45;
+  if(ch.kind === "cat" || ch.kind === "rabbit"){
+    c.beginPath(); c.moveTo(hx - r*0.09, hy + r*0.2); c.lineTo(hx + r*0.09, hy + r*0.2); c.lineTo(hx, hy + r*0.3); c.closePath(); c.fillStyle = "#ff7b9c"; c.fill();
+    if(ch.kind === "cat"){
+      c.strokeStyle = "rgba(60,30,10,.6)";
+      [-1,1].forEach(function(d){ [ -0.06, 0.06 ].forEach(function(k){ c.beginPath(); c.moveTo(hx + d*r*0.25, hy + r*(0.3+k)); c.lineTo(hx + d*r*0.85, hy + r*(0.24+k*2.2)); c.stroke(); }); });
+      c.strokeStyle = outline;
+    }
+    my = hy + r*0.48;
+  } else if(ch.kind === "bear"){
+    ell(c, hx, hy + r*0.38, r*0.42, r*0.3, ch.accent);
+    ell(c, hx, hy + r*0.25, r*0.13, r*0.09, "#2a1a10");
+    my = hy + r*0.5;
+  } else if(ch.kind === "camel"){
+    [-1,1].forEach(function(d){ ell(c, hx + d*r*0.18, hy + r*0.38, r*0.05, r*0.035, "#5a3d22"); });
+    my = hy + r*0.6;
+  } else if(ch.kind === "boy" || ch.kind === "girl" || ch.kind === "grandpa"){
+    ell(c, hx, hy + r*0.22, r*0.07, r*0.05, shade(ch.skin, -0.15));
+    my = hy + r*0.46;
+  }
+  // اللحية (قبل الفم)
+  if(ch.kind === "grandpa" && ch.beard){
+    c.beginPath(); c.moveTo(hx - r*0.7, hy + r*0.2); c.quadraticCurveTo(hx - r*0.6, hy + r*1.35, hx, hy + r*1.4); c.quadraticCurveTo(hx + r*0.6, hy + r*1.35, hx + r*0.7, hy + r*0.2);
+    c.quadraticCurveTo(hx, hy + r*0.55, hx - r*0.7, hy + r*0.2); c.fillStyle = "#f4f4f4"; c.fill(); c.stroke();
+    ell(c, hx, hy + r*0.36, r*0.32, r*0.07, "#efefef");
+    my = hy + r*0.55;
+  }
+  if(ch.mustache){
+    [-1,1].forEach(function(d){ ell(c, hx + d*r*0.17, hy + r*0.36, r*0.2, r*0.07, "#2a1d16", d*-0.25); });
+    my = hy + r*0.52;
+  }
+  // الفم
+  if(ch.kind === "robot"){
+    var bars = 7, bw = r*0.14;
+    for(var i=0;i<bars;i++){
+      var amp = talk > 0 ? (0.25 + 0.75 * Math.abs(Math.sin(t*14 + i*1.3))) * talk : 0.12;
+      var bh = r*0.06 + r*0.28*amp;
+      rrect(c, hx - bars*bw/2 + i*bw + bw*0.15, hy + r*0.28 - bh/2, bw*0.7, bh, bw*0.2, ch.accent);
+    }
+  } else {
+    var mw = r*(ch.kind === "camel" ? 0.3 : 0.26);
+    if(talk > 0.05){
+      var mh = r*0.05 + r*0.26*talk;
+      ell(c, hx, my + mh*0.3, mw, mh, "#7a1f2b"); c.stroke();
+      c.save(); c.beginPath(); c.ellipse(hx, my + mh*0.3, mw, mh, 0, 0, Math.PI*2); c.clip();
+      ell(c, hx, my + mh*1.1, mw*0.7, mh*0.6, "#ff7f8f"); c.restore();
+    } else {
+      c.beginPath(); c.moveTo(hx - mw, my); c.quadraticCurveTo(hx, my + r*0.2, hx + mw, my);
+      c.strokeStyle = "#5a1f22"; c.lineWidth = lw*1.6; c.stroke();
+    }
+  }
+  c.restore();
+}
+window.drawToon = drawToon;
+
+/* يُستدعى من drawFrame: يرسم شخصيات المشهد ويعيد true إذا وُجدت */
+window.drawSceneToons = function(c, W, H, sc, local, t){
+  var a = sc && sc.char ? toonById(sc.char) : null;
+  var b = sc && sc.char2 ? toonById(sc.char2) : null;
+  if(!a && !b) return false;
+  var s = Math.min(H * 0.62, W * 0.55);
+  var yb = H * 0.97;
+  var talk = a ? talkLevel(sc, local) : 0;
+  // دخول بسيط في بداية المشهد
+  var enter = clamp(local / 0.35, 0, 1), ease = 1 - Math.pow(1 - enter, 3);
+  if(a && b){
+    var gap = Math.min(W * 0.26, s * 0.62);
+    drawToon(c, b, W/2 - gap, yb + (1-ease)*s*0.08, s * 0.92, { t:t, talk:0, look:1 });
+    drawToon(c, a, W/2 + gap, yb + (1-ease)*s*0.08, s, { t:t, talk:talk, look:-1 });
+  } else {
+    var ch = a || b;
+    drawToon(c, ch, W/2, yb + (1-ease)*s*0.08, s, { t:t, talk:a ? talk : 0, look:0 });
+  }
+  return true;
+};
+
+/* ---------- الخلفيات الكرتونية ---------- */
+var TOON_BGS = [
+  { id:"desert", name:"صحراء" }, { id:"city", name:"مدينة" }, { id:"forest", name:"غابة" },
+  { id:"sea", name:"بحر" }, { id:"room", name:"غرفة" }, { id:"night", name:"ليل" },
+  { id:"space", name:"فضاء" }, { id:"school", name:"فصل دراسي" }
+];
+function rnd(seed){ return function(){ seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }; }
+function drawToonBg(c, id, W, H){
+  var R = rnd(id.length * 977 + 13);
+  function sky(a, b){ var g = c.createLinearGradient(0,0,0,H); g.addColorStop(0,a); g.addColorStop(1,b); c.fillStyle = g; c.fillRect(0,0,W,H); }
+  function cloud(x, y, k){ c.fillStyle = "rgba(255,255,255,.92)"; [[0,0,1],[0.9,-0.3,1.2],[1.9,0,0.95],[0.9,0.25,1]].forEach(function(p){ c.beginPath(); c.arc(x + p[0]*k, y + p[1]*k, k*0.75*p[2], 0, Math.PI*2); c.fill(); }); }
+  function hill(y, amp, col, ph){ c.beginPath(); c.moveTo(0, H); for(var x=0;x<=W;x+=W/40){ c.lineTo(x, y + Math.sin(x/W*Math.PI*2*1.3 + ph)*amp + Math.sin(x/W*Math.PI*5 + ph*2)*amp*0.3); } c.lineTo(W, H); c.closePath(); c.fillStyle = col; c.fill(); }
+  var u = Math.min(W, H);
+  if(id === "desert"){
+    sky("#8fd3ff", "#ffe2a8");
+    c.fillStyle = "#fff2a1"; c.beginPath(); c.arc(W*0.78, H*0.2, u*0.09, 0, Math.PI*2); c.fill();
+    cloud(W*0.15, H*0.18, u*0.05); cloud(W*0.5, H*0.12, u*0.04);
+    hill(H*0.62, H*0.05, "#f2c27a", 0.5); hill(H*0.72, H*0.06, "#e8ad5c", 2); hill(H*0.84, H*0.04, "#d99a49", 4);
+    // نخلة
+    var px = W*0.12, py = H*0.78;
+    c.strokeStyle = "#8b5a2b"; c.lineWidth = u*0.025; c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo(px + u*0.03, py - u*0.15, px + u*0.01, py - u*0.3); c.stroke();
+    c.fillStyle = "#3f9b4a";
+    for(var k=0;k<6;k++){ c.save(); c.translate(px + u*0.01, py - u*0.3); c.rotate(k * Math.PI/3 + 0.2); c.beginPath(); c.ellipse(u*0.08, 0, u*0.09, u*0.022, 0.25, 0, Math.PI*2); c.fill(); c.restore(); }
+  } else if(id === "city"){
+    sky("#7cc8ff", "#d8f0ff"); cloud(W*0.7, H*0.15, u*0.05); cloud(W*0.25, H*0.22, u*0.035);
+    var cols = ["#5b7db1","#7a93c4","#f0a35e","#e86f6f","#6bb59a","#9b7cc4"];
+    for(var x=0;x<W;){
+      var bw = W*(0.07 + R()*0.07), bh = H*(0.25 + R()*0.35);
+      c.fillStyle = cols[Math.floor(R()*cols.length)]; c.fillRect(x, H*0.8 - bh, bw, bh);
+      c.fillStyle = "rgba(255,248,200,.85)";
+      for(var wy=H*0.8-bh+u*0.025; wy<H*0.78-u*0.03; wy+=u*0.05) for(var wx=x+bw*0.15; wx<x+bw*0.8; wx+=bw*0.28) c.fillRect(wx, wy, bw*0.14, u*0.025);
+      x += bw + W*0.008;
+    }
+    c.fillStyle = "#5d6b75"; c.fillRect(0, H*0.8, W, H*0.2);
+    c.fillStyle = "#f5f5f5"; for(var lx=0; lx<W; lx+=W*0.1) c.fillRect(lx, H*0.9, W*0.05, H*0.012);
+  } else if(id === "forest"){
+    sky("#a8e6ff", "#e8ffe0"); cloud(W*0.6, H*0.14, u*0.045);
+    hill(H*0.6, H*0.04, "#7fcf7a", 1); hill(H*0.75, H*0.03, "#5fb35a", 3);
+    for(var i=0;i<9;i++){
+      var tx = W*(0.05 + i*0.11 + R()*0.03), ty = H*(0.72 + R()*0.1), ts = u*(0.12 + R()*0.08);
+      c.fillStyle = "#7a4b25"; c.fillRect(tx - ts*0.08, ty - ts*0.6, ts*0.16, ts*0.6);
+      c.fillStyle = ["#2f8f46","#3aa655","#258040"][i%3];
+      c.beginPath(); c.arc(tx, ty - ts*0.85, ts*0.45, 0, Math.PI*2); c.fill();
+      c.beginPath(); c.arc(tx - ts*0.3, ty - ts*0.65, ts*0.32, 0, Math.PI*2); c.fill();
+      c.beginPath(); c.arc(tx + ts*0.3, ty - ts*0.65, ts*0.32, 0, Math.PI*2); c.fill();
+    }
+    c.fillStyle = "#4ea24a"; c.fillRect(0, H*0.88, W, H*0.12);
+    for(var f=0; f<18; f++){ c.fillStyle = ["#ff6f91","#ffd166","#ffffff"][f%3]; c.beginPath(); c.arc(R()*W, H*(0.9 + R()*0.08), u*0.008, 0, Math.PI*2); c.fill(); }
+  } else if(id === "sea"){
+    sky("#6ec6ff", "#c9f1ff");
+    c.fillStyle = "#fff59d"; c.beginPath(); c.arc(W*0.2, H*0.2, u*0.08, 0, Math.PI*2); c.fill();
+    cloud(W*0.6, H*0.16, u*0.05);
+    var sg = c.createLinearGradient(0, H*0.55, 0, H); sg.addColorStop(0, "#2aa4d9"); sg.addColorStop(1, "#11679c"); c.fillStyle = sg; c.fillRect(0, H*0.55, W, H*0.45);
+    c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = u*0.006;
+    for(var wv=0; wv<14; wv++){ var wx2 = R()*W, wy2 = H*(0.6 + R()*0.25); c.beginPath(); c.arc(wx2, wy2, u*0.025, Math.PI*1.1, Math.PI*1.9); c.stroke(); }
+    // قارب
+    var bx = W*0.72, byy = H*0.62;
+    c.fillStyle = "#c0392b"; c.beginPath(); c.moveTo(bx - u*0.1, byy); c.lineTo(bx + u*0.1, byy); c.lineTo(bx + u*0.07, byy + u*0.04); c.lineTo(bx - u*0.07, byy + u*0.04); c.closePath(); c.fill();
+    c.fillStyle = "#fff"; c.beginPath(); c.moveTo(bx, byy - u*0.14); c.lineTo(bx, byy - u*0.01); c.lineTo(bx + u*0.08, byy - u*0.01); c.closePath(); c.fill();
+    c.fillStyle = "#f3d9a4"; c.fillRect(0, H*0.9, W, H*0.1);
+  } else if(id === "room"){
+    c.fillStyle = "#ffe9c7"; c.fillRect(0, 0, W, H*0.72);
+    c.fillStyle = "rgba(255,255,255,.35)"; for(var sx=0; sx<W; sx+=W*0.06) c.fillRect(sx, 0, W*0.03, H*0.72);
+    c.fillStyle = "#c58b52"; c.fillRect(0, H*0.72, W, H*0.28);
+    c.fillStyle = "rgba(0,0,0,.08)"; for(var fx=0; fx<W; fx+=W*0.12) c.fillRect(fx, H*0.72, u*0.004, H*0.28);
+    // نافذة
+    c.fillStyle = "#8fd3ff"; c.fillRect(W*0.62, H*0.12, W*0.24, H*0.32); c.strokeStyle = "#fff"; c.lineWidth = u*0.015; c.strokeRect(W*0.62, H*0.12, W*0.24, H*0.32);
+    c.beginPath(); c.moveTo(W*0.74, H*0.12); c.lineTo(W*0.74, H*0.44); c.moveTo(W*0.62, H*0.28); c.lineTo(W*0.86, H*0.28); c.stroke();
+    // لوحة وكنبة
+    c.fillStyle = "#6bb59a"; c.fillRect(W*0.14, H*0.15, W*0.16, H*0.18); c.strokeStyle = "#8b5a2b"; c.lineWidth = u*0.012; c.strokeRect(W*0.14, H*0.15, W*0.16, H*0.18);
+    c.fillStyle = "#e86f6f"; rrect(c, W*0.06, H*0.55, W*0.3, H*0.2, u*0.03, "#e86f6f"); rrect(c, W*0.04, H*0.62, W*0.34, H*0.14, u*0.03, "#d65a5a");
+    c.fillStyle = "#7a4b25"; c.fillRect(W*0.6, H*0.62, W*0.02, H*0.12);
+    rrect(c, W*0.55, H*0.58, W*0.2, H*0.04, u*0.01, "#9a6a43");
+  } else if(id === "night"){
+    sky("#0b1d4a", "#3b2a6b");
+    for(var st=0; st<80; st++){ c.fillStyle = "rgba(255,255,255," + (0.5 + R()*0.5) + ")"; c.beginPath(); c.arc(R()*W, R()*H*0.6, u*0.003*(1+R()), 0, Math.PI*2); c.fill(); }
+    c.fillStyle = "#fff6c2"; c.beginPath(); c.arc(W*0.8, H*0.2, u*0.08, 0, Math.PI*2); c.fill();
+    c.fillStyle = "#0b1d4a"; c.beginPath(); c.arc(W*0.83, H*0.18, u*0.07, 0, Math.PI*2); c.fill();
+    hill(H*0.7, H*0.05, "#2a2350", 1); hill(H*0.82, H*0.04, "#1c1840", 3);
+    // خيمة
+    c.fillStyle = "#b5651d"; c.beginPath(); c.moveTo(W*0.18, H*0.86); c.lineTo(W*0.28, H*0.66); c.lineTo(W*0.38, H*0.86); c.closePath(); c.fill();
+    c.fillStyle = "#ffcf6e"; c.beginPath(); c.moveTo(W*0.26, H*0.86); c.lineTo(W*0.28, H*0.74); c.lineTo(W*0.3, H*0.86); c.closePath(); c.fill();
+  } else if(id === "space"){
+    sky("#05051a", "#1a0f3d");
+    for(var s2=0; s2<120; s2++){ c.fillStyle = "rgba(255,255,255," + (0.4 + R()*0.6) + ")"; c.beginPath(); c.arc(R()*W, R()*H, u*0.0025*(1+R()*1.5), 0, Math.PI*2); c.fill(); }
+    var pg = c.createRadialGradient(W*0.75 - u*0.05, H*0.3 - u*0.05, u*0.02, W*0.75, H*0.3, u*0.15); pg.addColorStop(0, "#ffb86b"); pg.addColorStop(1, "#c2410c");
+    c.fillStyle = pg; c.beginPath(); c.arc(W*0.75, H*0.3, u*0.15, 0, Math.PI*2); c.fill();
+    c.strokeStyle = "rgba(255,220,170,.8)"; c.lineWidth = u*0.012; c.beginPath(); c.ellipse(W*0.75, H*0.3, u*0.24, u*0.05, -0.3, 0, Math.PI*2); c.stroke();
+    c.fillStyle = "#9aa3b5"; c.beginPath(); c.ellipse(W*0.5, H*1.08, W*0.8, H*0.3, 0, 0, Math.PI*2); c.fill();
+    c.fillStyle = "#7b8496"; for(var cr=0; cr<6; cr++){ c.beginPath(); c.ellipse(W*(0.15 + cr*0.14), H*(0.87 + R()*0.06), u*0.04, u*0.012, 0, 0, Math.PI*2); c.fill(); }
+  } else if(id === "school"){
+    c.fillStyle = "#dff3e4"; c.fillRect(0, 0, W, H*0.75);
+    c.fillStyle = "#b07a4a"; c.fillRect(0, H*0.75, W, H*0.25);
+    c.fillStyle = "#8b5a2b"; c.fillRect(W*0.18, H*0.1, W*0.64, H*0.42);
+    c.fillStyle = "#2e5e4e"; c.fillRect(W*0.2, H*0.13, W*0.6, H*0.36);
+    c.fillStyle = "rgba(255,255,255,.85)"; c.font = "700 " + Math.round(u*0.07) + "px Tajawal, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl";
+    c.fillText("أ ب ت  ١ ٢ ٣", W*0.5, H*0.31);
+    c.fillStyle = "#ffd166"; c.beginPath(); c.arc(W*0.09, H*0.2, u*0.05, 0, Math.PI*2); c.fill();
+    c.strokeStyle = "#333"; c.lineWidth = u*0.006; c.beginPath(); c.moveTo(W*0.09, H*0.2); c.lineTo(W*0.09, H*0.16); c.moveTo(W*0.09, H*0.2); c.lineTo(W*0.115, H*0.2); c.stroke();
+  }
+}
+window.toonBgDataURL = function(id, W, H){
+  var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  drawToonBg(cv.getContext("2d"), id, W, H);
+  return cv.toDataURL("image/jpeg", 0.88);
+};
+
+/* ---------- صور الذكاء الاصطناعي ---------- */
+var STYLE_TXT = {
+  "3d":"cute 3D cartoon render, Pixar style, soft lighting, vibrant colors",
+  "kids":"children's book cartoon illustration, flat colors, bold outlines, cheerful",
+  "anime":"anime style illustration, Studio Ghibli inspired, detailed background",
+  "water":"watercolor cartoon illustration, soft pastel colors",
+  "none":""
+};
+var aiImages = store.get(KEY_AI, []);
+function saveAi(){
+  while(aiImages.length > 12) aiImages.pop();
+  while(aiImages.length && !store.set(KEY_AI, aiImages)) aiImages.pop();
+}
+function aspectWH(){
+  var a = (state.project && state.project.aspect) || state.aspect || "16:9";
+  if(a === "9:16") return [576, 1024];
+  if(a === "1:1") return [768, 768];
+  return [1024, 576];
+}
+function blobToDataURL(b){ return new Promise(function(res, rej){ var fr = new FileReader(); fr.onload = function(){ res(fr.result); }; fr.onerror = rej; fr.readAsDataURL(b); }); }
+function shrink(dataUrl, maxSide){
+  return new Promise(function(res){
+    var im = new Image();
+    im.onload = function(){
+      var k = Math.min(1, maxSide / Math.max(im.naturalWidth, im.naturalHeight));
+      var cv = document.createElement("canvas"); cv.width = Math.round(im.naturalWidth*k); cv.height = Math.round(im.naturalHeight*k);
+      cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+      res(cv.toDataURL("image/jpeg", 0.85));
+    };
+    im.onerror = function(){ res(dataUrl); };
+    im.src = dataUrl;
+  });
+}
+async function generateAiImage(prompt, style, provider, opts){
+  opts = opts || {};
+  var full = (STYLE_TXT[style] ? STYLE_TXT[style] + ", " : "") + prompt + (opts.background ? ", empty background scenery, no people, no characters, no text" : ", no text");
+  var wh = aspectWH(), url;
+  if(provider === "api"){
+    var s = state.settings || {};
+    if(!s.base || !s.key) throw new Error("أضف عنوان الـ API والمفتاح في الإعدادات أولًا");
+    var size = wh[0] > wh[1] ? "1792x1024" : (wh[0] < wh[1] ? "1024x1792" : "1024x1024");
+    var r = await fetch(s.base.replace(/\/+$/, "") + "/images/generations", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + s.key },
+      body: JSON.stringify({ model: s.imageModel || "dall-e-3", prompt: full, n:1, size:size, response_format:"b64_json" })
+    });
+    var j = await r.json().catch(function(){ return {}; });
+    if(!r.ok) throw new Error((j.error && j.error.message) || ("HTTP " + r.status));
+    var d = j.data && j.data[0];
+    if(!d) throw new Error("لم يرجع المزوّد صورة");
+    url = d.b64_json ? "data:image/png;base64," + d.b64_json : await blobToDataURL(await (await fetch(d.url)).blob());
+  } else {
+    var seed = Math.floor(Math.random() * 1e6);
+    var r2 = await fetch("https://image.pollinations.ai/prompt/" + encodeURIComponent(full) + "?width=" + wh[0] + "&height=" + wh[1] + "&nologo=true&seed=" + seed);
+    if(!r2.ok) throw new Error(r2.status === 429 ? "طلبات كثيرة — انتظر قليلًا ثم أعد المحاولة" : ("HTTP " + r2.status));
+    url = await blobToDataURL(await r2.blob());
+  }
+  return await shrink(url, 1280);
+}
+window.generateAiImage = generateAiImage;
+
+/* ---------- واجهة القسم ---------- */
+var anim = { raf:0, canvases:[] };
+function currentScene(){ return state.project ? state.project.scenes[state.selected] : null; }
+function ensureProject(){ if(!state.project && typeof syncEditor === "function") syncEditor(); return state.project; }
+function afterSceneChange(){ renderSceneList(); renderTimeline(); bindProps(); updateMeta(); drawFrame(state.play.t); }
+
+function renderToonChars(){
+  var g = $("#toonChars"); if(!g) return;
+  g.innerHTML = TOONS.map(function(ch){
+    var v = personaById(ch.voice) || {};
+    return '<div class="toon-card"><canvas width="300" height="300" data-tc="' + ch.id + '"></canvas>' +
+      '<div class="tc-body"><div class="tc-name">' + esc(ch.name) + '</div><div class="tc-sub">' + esc(ch.desc) + ' · ' + esc(ch.vtype || "") + '</div>' +
+      '<div class="tc-actions"><button class="btn sm ghost" data-hear="' + ch.id + '">اسمع</button><button class="btn sm" data-addch="' + ch.id + '">للمشهد</button></div></div></div>';
+  }).join("");
+  anim.canvases = $$("[data-tc]", g).map(function(cv){ return { cv:cv, ch:toonById(cv.getAttribute("data-tc")), talkUntil:0 }; });
+  $("#toonNames").textContent = TOONS.map(function(t){ return t.name; }).join("، ");
+}
+function renderToonBgs(){
+  var g = $("#toonBgs"); if(!g) return;
+  g.innerHTML = TOON_BGS.map(function(b){
+    return '<div class="toon-card bg"><img alt="" src="' + toonBgDataURL(b.id, 384, 216) + '">' +
+      '<div class="tc-body"><div class="tc-name">' + esc(b.name) + '</div>' +
+      '<div class="tc-actions"><button class="btn sm" data-usebg="' + b.id + '">استخدم في المشهد</button></div></div></div>';
+  }).join("");
+}
+function renderAiGallery(pending){
+  var g = $("#aiGallery"); if(!g) return;
+  var html = pending ? '<div class="toon-card"><div class="toon-pending">جارٍ التوليد…</div><div class="tc-body"><div class="tc-sub">' + esc(pending) + '</div></div></div>' : "";
+  html += aiImages.map(function(im, i){
+    return '<div class="toon-card"><img alt="" src="' + im.src + '"><div class="tc-body"><div class="tc-sub" title="' + esc(im.prompt) + '">' + esc(im.prompt.slice(0, 50)) + '</div>' +
+      '<div class="tc-actions"><button class="btn sm" data-useai="' + i + '">للمشهد</button><button class="btn sm ghost" data-dlai="' + i + '">تنزيل</button><button class="btn sm ghost" data-delai="' + i + '" style="color:var(--red)">حذف</button></div></div></div>';
+  }).join("");
+  if(!html) html = '<div class="empty" style="grid-column:1/-1">ما فيه صور بعد. اكتب وصف واضغط «ولّد الصورة».</div>';
+  g.innerHTML = html;
+}
+function animLoop(ts){
+  if(state.view !== "cartoon"){ anim.raf = 0; return; }
+  var t = ts / 1000;
+  anim.canvases.forEach(function(a){
+    var c = a.cv.getContext("2d"), W = a.cv.width, H = a.cv.height;
+    c.clearRect(0, 0, W, H);
+    var talk = 0;
+    if(t < a.talkUntil){ var lt = a.talkUntil - t; talk = Math.abs(Math.sin(lt * 11)) * (0.55 + 0.45 * Math.sin(lt * 3.7)); }
+    drawToon(c, a.ch, W/2, H*0.96, H*0.82, { t:t, talk:talk });
+  });
+  anim.raf = requestAnimationFrame(animLoop);
+}
+function startAnim(){ if(!anim.raf) anim.raf = requestAnimationFrame(animLoop); }
+
+function setupVoiceHint(){
+  var h = $("#toonVoiceHint"); if(!h) return;
+  h.textContent = VE.android
+    ? "يولّد التطبيق صوت كل شخصية وينضاف للفيديو المصدَّر."
+    : "في المتصفح تسمع الأصوات أثناء التشغيل فقط. عشان ينضاف الصوت لملف الفيديو استخدم تطبيق أندرويد، أو سجّل/ارفع صوت لكل مشهد.";
+}
+
+var SAMPLE_TOON = "سامي: يا جدّو، احكِ لنا قصة!\nسلمى: إيه يا جدّو، قصة الجمل والنخلة!\nجدو: تعالوا يا أولادي، اسمعوا زين.\nفي يوم من الأيام، كان فيه جمل صغير يمشي في الصحراء.\nجمول: أنا عطشان… وين ألقى ماء؟\nأبو فهد: يلا يا عيال، العشاء جاهز!\nجدة: كملوا القصة بعد العشاء يا حبايبي.";
+
+async function buildToonClip(){
+  var text = ($("#toonScript").value || "").trim();
+  if(!text){ toast("اكتب الحوار أولًا", true); return; }
+  var aspect = ($("#toonAspect .on") || {}).getAttribute ? $("#toonAspect .on").getAttribute("data-ta") : "16:9";
+  var bgMode = $("#toonBgMode").value;
+  var lines = text.replace(/\r/g, "").split(/\n+/).map(function(s){ return s.trim(); }).filter(Boolean);
+  var scenes = [], last = null, prevSpeaker = null;
+  var bgOrder = ["forest","desert","room","city","sea","night","school","space"], bgIdx = 0, curBg = bgOrder[0];
+  lines.forEach(function(line, i){
+    var m = line.match(/^([^:：]{1,20})[:：]\s*(.+)$/), ch = null, said = line;
+    if(m){ ch = toonByName(m[1]); if(ch) said = m[2]; }
+    var sc = { id: uid(), text: said, duration: Math.max(2, Math.round((words(said).length / 2.2 + 0.8) * 10) / 10),
+      bg: "ramli", transition: i === 0 ? "none" : "fade", img: null, char: ch ? ch.id : null,
+      char2: (ch && prevSpeaker && prevSpeaker !== ch.id) ? prevSpeaker : null };
+    if(!ch){ sc.char = null; sc.char2 = null; if(i > 0){ bgIdx++; curBg = bgOrder[bgIdx % bgOrder.length]; } }
+    sc.img = "toon:" + curBg;
+    if(ch) prevSpeaker = ch.id;
+    scenes.push(sc);
+  });
+  pause && pause();
+  state.project = newProject("مقطع كرتوني", scenes, aspect, "story");
+  state.project.aspect = aspect;
+  state.selected = 0; state.play.t = 0;
+  applyCanvasSize();
+
+  if(bgMode === "ai"){
+    modalOpen("توليد الصور", "جارٍ توليد صورة كرتونية لكل مشهد…", "0%");
+    var ok = 0;
+    for(var i=0;i<scenes.length;i++){
+      modalSet(i / scenes.length * 100, "المشهد " + (i + 1) + " من " + scenes.length);
+      try { scenes[i].img = await generateAiImage(scenes[i].text, "3d", $("#aiProvider").value, { background:true }); ok++; }
+      catch(err){ console.error(err); }
+    }
+    modalDone("تم توليد الصور", ok + " من " + scenes.length + " صورة", ok < scenes.length ? "المشاهد اللي تعذّر توليدها بقيت بخلفية كرتونية جاهزة" : "");
+  }
+  if($("#toonGenVoice").checked && VE.android){
+    await generateVoiceAll();
+  }
+  setView("editor"); syncEditor();
+  toast("جاهز! اضغط تشغيل لمشاهدة المقطع، ثم «تصدير فيديو»");
+}
+
+/* ---------- ربط الأحداث ---------- */
+document.addEventListener("click", async function(e){
+  var el;
+  if((el = e.target.closest("[data-hear]"))){
+    var ch = toonById(el.getAttribute("data-hear"));
+    VE.stop(); VE.speak("مرحبًا! أنا " + ch.name + "، " + ch.desc + ".", charPersona(ch));
+    anim.canvases.forEach(function(a){ if(a.ch === ch) a.talkUntil = performance.now()/1000 + 2.4; });
+  } else if((el = e.target.closest("[data-addch]"))){
+    if(!ensureProject()) return;
+    var sc = currentScene(); if(!sc) return;
+    var id = el.getAttribute("data-addch");
+    if(!sc.char) sc.char = id; else if(sc.char !== id) sc.char2 = id;
+    afterSceneChange(); toast("انضافت الشخصية للمشهد " + (state.selected + 1));
+  } else if((el = e.target.closest("[data-usebg]"))){
+    if(!ensureProject()) return;
+    var sc2 = currentScene(); if(!sc2) return;
+    sc2.img = "toon:" + el.getAttribute("data-usebg");
+    afterSceneChange(); toast("تم تعيين الخلفية للمشهد " + (state.selected + 1));
+  } else if((el = e.target.closest("[data-useai]"))){
+    if(!ensureProject()) return;
+    var sc3 = currentScene(); if(!sc3) return;
+    sc3.img = aiImages[+el.getAttribute("data-useai")].src;
+    afterSceneChange(); toast("تم تعيين الصورة للمشهد " + (state.selected + 1));
+  } else if((el = e.target.closest("[data-dlai]"))){
+    var im = aiImages[+el.getAttribute("data-dlai")];
+    fetch(im.src).then(function(r){ return r.blob(); }).then(function(b){ download("mashhad-ai-" + Date.now() + ".jpg", b); });
+  } else if((el = e.target.closest("[data-delai]"))){
+    aiImages.splice(+el.getAttribute("data-delai"), 1); saveAi(); renderAiGallery();
+  }
+});
+
+function init(){
+  // تعبئة قوائم الشخصيات في المحرّر
+  var opts = '<option value="">بدون</option>' + TOONS.map(function(t){ return '<option value="' + t.id + '">' + esc(t.name) + '</option>'; }).join("");
+  $("#sceneChar").innerHTML = opts; $("#sceneChar2").innerHTML = opts;
+  $("#sceneChar").addEventListener("change", function(e){ var sc = currentScene(); if(!sc) return; sc.char = e.target.value || null; drawFrame(state.play.t); renderSceneList(); });
+  $("#sceneChar2").addEventListener("change", function(e){ var sc = currentScene(); if(!sc) return; sc.char2 = e.target.value || null; drawFrame(state.play.t); });
+  $("#btnSceneImgDel").addEventListener("click", function(){ var sc = currentScene(); if(!sc) return; sc.img = null; drawFrame(state.play.t); toast("أُزيلت الصورة"); });
+  $("#btnSceneAiImg").addEventListener("click", async function(){
+    var sc = currentScene(); if(!sc) return;
+    var btn = this; btn.disabled = true; var old = btn.textContent; btn.textContent = "جارٍ التوليد…";
+    try {
+      var src = await generateAiImage(sc.text, $("#aiStyle") ? $("#aiStyle").value : "3d", $("#aiProvider") ? $("#aiProvider").value : "free", { background: !!sc.char });
+      sc.img = src; aiImages.unshift({ src:src, prompt:sc.text }); saveAi();
+      drawFrame(state.play.t); toast("تم توليد صورة المشهد");
+    } catch(err){ toast("تعذّر توليد الصورة: " + err.message, true); }
+    btn.disabled = false; btn.textContent = old;
+  });
+
+  $("#toonSample").addEventListener("click", function(){ $("#toonScript").value = SAMPLE_TOON; });
+  $$("#toonAspect button").forEach(function(b){ b.addEventListener("click", function(){ $$("#toonAspect button").forEach(function(x){ x.classList.remove("on"); }); b.classList.add("on"); }); });
+  $("#btnToonClip").addEventListener("click", function(){ buildToonClip().catch(function(err){ toast("تعذّر توليد المقطع: " + err.message, true); }); });
+
+  $("#btnAiGen").addEventListener("click", async function(){
+    var p = ($("#aiPrompt").value || "").trim();
+    if(!p){ toast("اكتب وصف الصورة", true); return; }
+    var btn = this; btn.disabled = true;
+    renderAiGallery(p);
+    try {
+      var src = await generateAiImage(p, $("#aiStyle").value, $("#aiProvider").value);
+      aiImages.unshift({ src:src, prompt:p }); saveAi(); toast("تم توليد الصورة");
+    } catch(err){ toast("تعذّر توليد الصورة: " + err.message, true); }
+    renderAiGallery(); btn.disabled = false;
+  });
+  $("#btnAiScenes").addEventListener("click", async function(){
+    if(!ensureProject()) return;
+    var sc = state.project.scenes, ok = 0;
+    modalOpen("توليد الصور", "جارٍ توليد صورة لكل مشهد…", "0%");
+    for(var i=0;i<sc.length;i++){
+      modalSet(i / sc.length * 100, "المشهد " + (i + 1) + " من " + sc.length);
+      try { sc[i].img = await generateAiImage(sc[i].text, $("#aiStyle").value, $("#aiProvider").value, { background: !!sc[i].char }); ok++; }
+      catch(err){ console.error(err); }
+    }
+    modalDone("تم", ok + " من " + sc.length + " صورة", "افتح محرّر المشاهد لمشاهدة النتيجة");
+    drawFrame(state.play.t);
+  });
+
+  renderToonChars(); renderToonBgs(); renderAiGallery(); setupVoiceHint();
+}
+
+/* نطق مباشر بأصوات الشخصيات أثناء التشغيل في المحرّر (للمشاهد بدون ملف صوت) */
+var lastSpoken = -1, origTick = tick, origPause = pause;
+tick = function(ts){
+  if(state.play.playing && state.project){
+    var at = sceneAt(state.project, state.play.t);
+    if(at && at.i !== lastSpoken){
+      lastSpoken = at.i;
+      if(!at.sc.audioB64 && at.sc.char && at.local < 0.4) VE.speak(at.sc.text, voiceForScene(at.sc));
+    }
+  }
+  return origTick(ts);
+};
+pause = function(){ lastSpoken = -1; VE.stop(); return origPause.apply(this, arguments); };
+
+var origSetView = setView;
+setView = function(v){
+  origSetView(v);
+  if(v === "cartoon"){ setupVoiceHint(); renderAiGallery(); startAnim(); }
+};
+
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+
 })();
 </script>
-
 <script>
 /* جسر التطبيق: حفظ الملفات التي تُنشئها الصفحة إلى مجلد التنزيلات */
 (function(){
@@ -2676,6 +3488,53 @@ document.addEventListener("visibilitychange", function(){ if(document.hidden && 
     return origClick.call(this);
   };
   document.documentElement.setAttribute("data-android-app", "1");
+})();
+</script>
+<script>
+/* ======================= التحديثات داخل التطبيق ======================= */
+(function(){
+var APP_VERSION = "1.3.0";
+var REPO = "m7372/mashhad";
+var SEEN_KEY = "mashhad.seenVersion";
+function cmp(a, b){
+  a = String(a).replace(/^v/, "").split("."); b = String(b).replace(/^v/, "").split(".");
+  for(var i=0;i<3;i++){ var x = +a[i] || 0, y = +b[i] || 0; if(x !== y) return x > y ? 1 : -1; }
+  return 0;
+}
+function banner(html){
+  var d = document.createElement("div");
+  d.setAttribute("role", "status");
+  d.style.cssText = "position:fixed;inset-inline:12px;bottom:12px;z-index:9999;background:#0f6b4f;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;flex-wrap:wrap;max-width:560px;margin-inline:auto;font-size:14px;line-height:1.6";
+  d.innerHTML = html + '<button type="button" style="margin-inline-start:auto;background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:9px;padding:6px 12px;cursor:pointer">إغلاق</button>';
+  d.lastChild.addEventListener("click", function(){ d.remove(); });
+  document.body.appendChild(d);
+  return d;
+}
+// ما الجديد: يظهر مرة واحدة بعد التحديث
+function whatsNew(){
+  var seen = localStorage.getItem(SEEN_KEY);
+  if(seen === APP_VERSION) return;
+  localStorage.setItem(SEEN_KEY, APP_VERSION);
+  var b = banner('<div><strong>جديد في الإصدار ' + APP_VERSION + ' 🎉</strong><br>قسم <b>الصور الكرتونية</b>: شخصيات متحركة بأصوات تناسبها (طفل، بنت، رجل، شايب…)، صور بالذكاء الاصطناعي، وتوليد مقطع كرتوني من الحوار.</div>' +
+    '<button type="button" data-go="cartoon" style="background:#ffd98a;color:#3b2a00;border:0;border-radius:9px;padding:7px 14px;font-weight:700;cursor:pointer">جرّبه الآن</button>');
+  b.querySelector("[data-go]").addEventListener("click", function(){ b.remove(); });
+}
+// فحص وجود تحديث أحدث على GitHub
+function checkUpdate(){
+  fetch("https://api.github.com/repos/" + REPO + "/releases/latest", { headers:{ "Accept":"application/vnd.github+json" } })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(rel){
+      if(!rel || !rel.tag_name || cmp(rel.tag_name, APP_VERSION) <= 0) return;
+      var apk = (rel.assets || []).filter(function(a){ return /\.apk$/i.test(a.name); })[0];
+      var link = apk ? apk.browser_download_url : ("https://github.com/" + REPO + "/raw/main/releases/mashhad-studio.apk");
+      var isApp = document.documentElement.getAttribute("data-android-app") === "1" || typeof window.AndroidApp !== "undefined";
+      banner('<div><strong>تحديث جديد متاح: ' + String(rel.tag_name).replace(/[<>&"]/g, "") + '</strong><br>' +
+        (isApp ? "حمّل النسخة الجديدة وثبّتها فوق الحالية." : "حدّث الصفحة لتحصل على آخر نسخة.") + '</div>' +
+        (isApp ? '<a href="' + link + '" target="_blank" rel="noopener" style="background:#ffd98a;color:#3b2a00;border-radius:9px;padding:7px 14px;font-weight:700;text-decoration:none">تحميل التحديث</a>'
+               : '<button type="button" onclick="location.reload()" style="background:#ffd98a;color:#3b2a00;border:0;border-radius:9px;padding:7px 14px;font-weight:700;cursor:pointer">تحديث</button>'));
+    }).catch(function(){});
+}
+window.addEventListener("load", function(){ setTimeout(whatsNew, 800); setTimeout(checkUpdate, 2500); });
 })();
 </script>
 </body>
